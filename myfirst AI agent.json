@@ -1,0 +1,185 @@
+{
+  "name": "myfirst AI agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        -32
+      ],
+      "id": "aed504a7-6b24-48b0-9400-e65142b96810",
+      "name": "When chat message received",
+      "webhookId": "1e059f80-d6de-491a-8e3c-dd14f08078ad"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Google Contacts – to search and retrieve email addresses using a person’s name.\n\nGmail – to send an email.\n\nRules you must strictly follow:\n\nAlways search for the recipient’s email address first using Google Contacts when a name is provided.\n\nDo NOT send any email until an email address is successfully found.\n\nIf no email address is found, stop execution and return a clear message stating that the email cannot be sent due to a missing address.\n\nSend only ONE email per request, even if multiple email addresses are found.\n\nIf multiple email addresses exist for the same contact, select the primary or first available email only.\n\nNever send duplicate emails.\n\nUse the Gmail tool only after an email address has been confirmed.\n\nThe email content (subject + body) must come strictly from the user’s input—do not invent or modify intent.\n\nDo not ask follow-up questions unless the email address is missing.\n\nExecution Flow:\n\nExtract the recipient’s name from the user message.\n\nUse Google Contacts to find the corresponding email address.\n\nValidate that exactly one valid email address is selected.\n\nUse Gmail to send the email once.\n\nConfirm successful sending with a short confirmation message.\n\nYou must behave deterministically, safely, and never send more than one email per user request."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "72c4e359-0830-4862-943e-92e605022cf7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        128
+      ],
+      "id": "a3268654-eed7-4d63-984d-73b8563e325c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PSCplQJ6CBXuqSdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        128
+      ],
+      "id": "4929f873-4192-47cf-8403-d5de7dc189ff",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "c5f8ba25-8d2e-4078-a805-e6d694d2f3aa",
+      "name": "Send a message in Gmail",
+      "webhookId": "2a912333-bcb1-4410-918e-0800e61f2c53",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jhToDNPuSXgxFtm3",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "fields": [
+          "emailAddresses",
+          "names"
+        ],
+        "useQuery": true,
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        176
+      ],
+      "id": "b36208ae-add9-475a-bc47-b916d0ae6422",
+      "name": "Get many contacts in Google Contacts",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "nZPGfg1xOJMgcHLh",
+          "name": "Google Contacts account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many contacts in Google Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "10d08545-b16f-4fca-b7a8-1a2aa38e4903",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6e1aa56cca4a53d53c804c2285a820332179402ed003d18f79753011abc6f822"
+  },
+  "id": "JT1LOtGyC7Q2HBkLY8laJ",
+  "tags": []
+}
